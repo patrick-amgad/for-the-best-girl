@@ -23,20 +23,31 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Photo Background with smooth fade-in */
+    /* Photo Background using <img> for reliable mobile rendering & full visibility */
     #photo-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      backgroundbackground: url('./bg.jpeg') center center / contain no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060609;
       pointer-events: none;
+      overflow: hidden;
+    }
+
+    #bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
       opacity: 0;
-      transform: scale(1.05);
-      transition: opacity 3.2s ease-out, transform 5.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.03);
+      transition: opacity 2.8s ease-out, transform 4.5s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
 
-    #photo-bg.loaded {
+    #bg-img.loaded {
       opacity: 1;
       transform: scale(1);
     }
@@ -45,7 +56,8 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(6, 6, 9, 0.56), rgba(6, 6, 9, 0.72));
+      background: radial-gradient(circle at center, rgba(6, 6, 9, 0.45), rgba(6, 6, 9, 0.72));
+      pointer-events: none;
     }
 
     /* Main Canvas */
@@ -62,20 +74,20 @@
     #message-box {
       position: fixed;
       left: 50%;
-      bottom: clamp(28px, 7vh, 72px);
+      bottom: clamp(24px, 6vh, 64px);
       transform: translateX(-50%) translateY(20px);
-      width: min(90vw, 680px);
+      width: min(92vw, 680px);
       text-align: center;
       z-index: 3;
       opacity: 0;
       transition: opacity 2.2s ease, transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
-      padding: 18px 24px;
+      padding: 16px 20px;
       border-radius: 20px;
-      background: radial-gradient(circle at center, rgba(10, 10, 18, 0.84), rgba(6, 6, 10, 0.48));
+      background: radial-gradient(circle at center, rgba(10, 10, 18, 0.86), rgba(6, 6, 10, 0.56));
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     #message-box.visible {
@@ -86,38 +98,38 @@
     #message-title {
       font-family: 'Playfair Display', serif;
       font-style: italic;
-      font-size: clamp(1.35rem, 4.2vw, 2.15rem);
+      font-size: clamp(1.3rem, 4.5vw, 2.15rem);
       font-weight: 600;
       letter-spacing: 0.4px;
-      line-height: 1.45;
+      line-height: 1.4;
       color: #ffe4ec;
       text-shadow: 0 0 18px rgba(244, 114, 182, 0.65), 0 2px 10px rgba(0,0,0,0.9);
     }
 
     #message-sub {
       margin-top: 8px;
-      font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+      font-size: clamp(0.9rem, 3vw, 1.15rem);
       font-weight: 300;
       color: #fbcfe8;
       opacity: 0.96;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
     }
 
     /* Subtle Controls */
     .controls {
       position: fixed;
-      top: 18px;
-      right: 18px;
+      top: 14px;
+      right: 14px;
       z-index: 4;
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       color: #f3e8ff;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-family: 'Poppins', sans-serif;
       font-size: 12px;
@@ -128,13 +140,13 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(244, 114, 182, 0.26);
+      background: rgba(244, 114, 182, 0.28);
       border-color: rgba(244, 114, 182, 0.6);
     }
 
     #hint {
       position: fixed;
-      bottom: 10px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
       font-size: 11px;
@@ -142,13 +154,16 @@
       z-index: 3;
       pointer-events: none;
       letter-spacing: 0.4px;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
 
   <!-- Photo Background -->
-  <div id="photo-bg" aria-hidden="true"></div>
+  <div id="photo-bg" aria-hidden="true">
+    <img id="bg-img" src="./bg.jpeg" alt="" decoding="async" />
+  </div>
 
   <!-- Particle Bouquet Canvas -->
   <canvas id="scene"></canvas>
@@ -167,30 +182,30 @@
   <div id="hint">Tap anywhere for sparkles ✨</div>
 
   <script>
-    // 0. Smooth fade-in for background photo after load
-    const photoBg = document.getElementById('photo-bg');
-    let bgFadeTimer = null;
+    // 0. Smooth fade-in for background <img> with mobile-safe fallback
+    const bgImg = document.getElementById('bg-img');
+    let bgTimer = null;
 
-    function triggerBgFade() {
-      clearTimeout(bgFadeTimer);
-      photoBg.classList.remove('loaded');
-      photoBg.style.transition = 'none';
-      photoBg.style.opacity = '0';
-      photoBg.style.transform = 'scale(1.05)';
-      void photoBg.offsetWidth;
-      photoBg.style.transition = 'opacity 3.2s ease-out, transform 5.2s cubic-bezier(0.22, 1, 0.36, 1)';
-      bgFadeTimer = setTimeout(() => {
-        photoBg.classList.add('loaded');
-        photoBg.style.opacity = '';
-        photoBg.style.transform = '';
-      }, 280);
+    function showBgSmooth() {
+      clearTimeout(bgTimer);
+      bgImg.classList.remove('loaded');
+      void bgImg.offsetWidth;
+      bgTimer = setTimeout(() => {
+        bgImg.classList.add('loaded');
+      }, 220);
     }
 
-    const bgImg = new Image();
-    bgImg.src = './bg.jpeg';
-    bgImg.onload = triggerBgFade;
-    bgImg.onerror = triggerBgFade;
-    if (bgImg.complete) triggerBgFade();
+    bgImg.addEventListener('load', showBgSmooth);
+    bgImg.addEventListener('error', () => {
+      // Fallback if case/extension differs on cache
+      if (!bgImg.dataset.retried) {
+        bgImg.dataset.retried = '1';
+        bgImg.src = 'bg.jpeg?v=' + Date.now();
+      }
+    });
+    if (bgImg.complete && bgImg.naturalWidth > 0) {
+      showBgSmooth();
+    }
 
     // 1. Canvas Setup
     const canvas = document.getElementById('scene');
@@ -201,7 +216,7 @@
     function resize() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = vw * dpr;
       canvas.height = vh * dpr;
       canvas.style.width = vw + 'px';
@@ -210,7 +225,7 @@
       CX = vw / 2;
       CY = vh * 0.42;
       scale = Math.min(vw / 500, vh / 620);
-      scale = Math.max(0.6, Math.min(scale, 1.22));
+      scale = Math.max(0.56, Math.min(scale, 1.22));
     }
     window.addEventListener('resize', () => {
       resize();
@@ -298,7 +313,6 @@
       messageBox.classList.remove('visible');
       startTime = performance.now();
 
-      // Wrapping Paper Cone + Crisp Border
       for (let i = 0; i < 720; i++) {
         const t = Math.random();
         const y = 18 + t * 212;
@@ -309,7 +323,6 @@
         addParticle(x, y, col, edge ? 2.0 : 1.55, Math.random() * 0.65, edge);
       }
 
-      // Upper paper flaps
       for (const side of [-1, 1]) {
         for (let i = 0; i < 180; i++) {
           const u = Math.random();
@@ -321,7 +334,6 @@
         }
       }
 
-      // Foliage
       const leaves = [
         [-98, -5, -2.5, 62],
         [98, -8, -0.6, 62],
@@ -341,12 +353,10 @@
         }
       });
 
-      // Lilies
       addLily(-64, -64, 60, 0.2, 0.72);
       addLily(64, -56, 56, 0.7, 0.84);
       addLily(0, -112, 52, 0.45, 0.92);
 
-      // Roses
       const pinkRose = ['#be123c', '#e11d48', '#fb7185', '#fda4af'];
       const softRose = ['#db2777', '#ec4899', '#f472b6', '#fbcfe8'];
       addRose(0, -28, 38, pinkRose, 1.0);
@@ -355,7 +365,6 @@
       addRose(-38, 28, 27, softRose, 1.2);
       addRose(40, 26, 28, softRose, 1.24);
 
-      // Ribbon Bow
       const bowY = 128;
       for (const side of [-1, 1]) {
         for (let i = 0; i < 95; i++) {
@@ -469,7 +478,6 @@
       const elapsed = (now - startTime) / 1000;
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-      // Soft radial aura behind bouquet so particles stay crisp over collage
       const aura = ctx.createRadialGradient(CX, CY + 20 * scale, 10, CX, CY + 20 * scale, 230 * scale);
       aura.addColorStop(0, 'rgba(10, 10, 18, 0.52)');
       aura.addColorStop(1, 'rgba(10, 10, 18, 0)');
@@ -539,7 +547,7 @@
 
     // 6. Replay & Sound
     document.getElementById('replay-btn').addEventListener('click', () => {
-      triggerBgFade();
+      showBgSmooth();
       initBouquet();
     });
 
