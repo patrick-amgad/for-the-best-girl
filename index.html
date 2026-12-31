@@ -23,13 +23,22 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Photo Background */
+    /* Photo Background with smooth fade-in */
     #photo-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       background: url('./bg.jpeg') center center / cover no-repeat;
       pointer-events: none;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 2.6s ease-out, transform 4.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    #photo-bg.loaded {
+      opacity: 1;
+      transform: scale(1);
     }
 
     #photo-bg::after {
@@ -157,6 +166,21 @@
   <div id="hint">Tap anywhere for sparkles ✨</div>
 
   <script>
+    // 0. Smooth fade-in for background photo after load
+    const photoBg = document.getElementById('photo-bg');
+    function triggerBgFade() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          photoBg.classList.add('loaded');
+        });
+      });
+    }
+    const bgImg = new Image();
+    bgImg.src = './bg.jpeg';
+    bgImg.onload = triggerBgFade;
+    bgImg.onerror = triggerBgFade;
+    if (bgImg.complete) triggerBgFade();
+
     // 1. Canvas Setup
     const canvas = document.getElementById('scene');
     const ctx = canvas.getContext('2d');
@@ -495,6 +519,8 @@
 
     // 6. Replay & Sound
     document.getElementById('replay-btn').addEventListener('click', () => {
+      photoBg.classList.remove('loaded');
+      triggerBgFade();
       initBouquet();
     });
 
@@ -531,6 +557,10 @@
         clearInterval(chimeTimer);
         this.textContent = '♪ Sound: Off';
       }
+    });
+  </script>
+</body>
+</html>
     });
   </script>
 </body>
