@@ -31,8 +31,8 @@
       background: url('./bg.jpeg') center center / cover no-repeat;
       pointer-events: none;
       opacity: 0;
-      transform: scale(1.04);
-      transition: opacity 2.6s ease-out, transform 4.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.05);
+      transition: opacity 3.2s ease-out, transform 5.2s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
 
@@ -45,7 +45,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: rgba(6, 6, 9, 0.52);
+      background: radial-gradient(circle at center, rgba(6, 6, 9, 0.56), rgba(6, 6, 9, 0.72));
     }
 
     /* Main Canvas */
@@ -72,9 +72,10 @@
       pointer-events: none;
       padding: 18px 24px;
       border-radius: 20px;
-      background: radial-gradient(circle at center, rgba(10, 10, 18, 0.78), rgba(6, 6, 10, 0.35));
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: radial-gradient(circle at center, rgba(10, 10, 18, 0.84), rgba(6, 6, 10, 0.48));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     #message-box.visible {
@@ -90,7 +91,7 @@
       letter-spacing: 0.4px;
       line-height: 1.45;
       color: #ffe4ec;
-      text-shadow: 0 0 18px rgba(244, 114, 182, 0.55), 0 2px 10px rgba(0,0,0,0.85);
+      text-shadow: 0 0 18px rgba(244, 114, 182, 0.65), 0 2px 10px rgba(0,0,0,0.9);
     }
 
     #message-sub {
@@ -98,7 +99,7 @@
       font-size: clamp(0.95rem, 2.6vw, 1.15rem);
       font-weight: 300;
       color: #fbcfe8;
-      opacity: 0.94;
+      opacity: 0.96;
       letter-spacing: 0.3px;
     }
 
@@ -113,8 +114,8 @@
     }
 
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f3e8ff;
       padding: 8px 14px;
       border-radius: 999px;
@@ -127,8 +128,8 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(244, 114, 182, 0.24);
-      border-color: rgba(244, 114, 182, 0.55);
+      background: rgba(244, 114, 182, 0.26);
+      border-color: rgba(244, 114, 182, 0.6);
     }
 
     #hint {
@@ -137,7 +138,7 @@
       left: 50%;
       transform: translateX(-50%);
       font-size: 11px;
-      color: rgba(255,255,255,0.42);
+      color: rgba(255,255,255,0.48);
       z-index: 3;
       pointer-events: none;
       letter-spacing: 0.4px;
@@ -168,13 +169,23 @@
   <script>
     // 0. Smooth fade-in for background photo after load
     const photoBg = document.getElementById('photo-bg');
+    let bgFadeTimer = null;
+
     function triggerBgFade() {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          photoBg.classList.add('loaded');
-        });
-      });
+      clearTimeout(bgFadeTimer);
+      photoBg.classList.remove('loaded');
+      photoBg.style.transition = 'none';
+      photoBg.style.opacity = '0';
+      photoBg.style.transform = 'scale(1.05)';
+      void photoBg.offsetWidth;
+      photoBg.style.transition = 'opacity 3.2s ease-out, transform 5.2s cubic-bezier(0.22, 1, 0.36, 1)';
+      bgFadeTimer = setTimeout(() => {
+        photoBg.classList.add('loaded');
+        photoBg.style.opacity = '';
+        photoBg.style.transform = '';
+      }, 280);
     }
+
     const bgImg = new Image();
     bgImg.src = './bg.jpeg';
     bgImg.onload = triggerBgFade;
@@ -197,9 +208,9 @@
       canvas.style.height = vh + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       CX = vw / 2;
-      CY = vh * 0.43;
-      scale = Math.min(vw / 520, vh / 640);
-      scale = Math.max(0.55, Math.min(scale, 1.18));
+      CY = vh * 0.42;
+      scale = Math.min(vw / 500, vh / 620);
+      scale = Math.max(0.6, Math.min(scale, 1.22));
     }
     window.addEventListener('resize', () => {
       resize();
@@ -207,7 +218,7 @@
     });
     resize();
 
-    // 2. Particle Generation for Bouquet (Lilies, Roses, Leaves, Wrapping Paper, Bow)
+    // 2. Dense Particle Generation for Bouquet
     let particles = [];
     let sparkles = [];
     let startTime = performance.now();
@@ -215,7 +226,7 @@
 
     function addParticle(tx, ty, color, size, delay, glow = false) {
       const angle = Math.random() * Math.PI * 2;
-      const dist = 260 + Math.random() * 420;
+      const dist = 240 + Math.random() * 400;
       particles.push({
         sx: CX + Math.cos(angle) * dist * scale,
         sy: CY + Math.sin(angle) * dist * scale,
@@ -224,31 +235,31 @@
         color,
         size: size * scale,
         delay,
-        dur: 1.5 + Math.random() * 1.4,
+        dur: 1.35 + Math.random() * 1.1,
         glow,
         phase: Math.random() * Math.PI * 2
       });
     }
 
     function addRose(ox, oy, radius, palette, delayBase) {
-      const layers = 5;
+      const layers = 6;
       for (let l = 1; l <= layers; l++) {
         const rBase = (radius * l) / layers;
-        const count = Math.floor(24 + l * 16);
+        const count = Math.floor(34 + l * 22);
         for (let i = 0; i < count; i++) {
           const theta = (i / count) * Math.PI * 2 + l * 0.5;
-          const wave = Math.sin(theta * 5 + l) * (radius * 0.14);
+          const wave = Math.sin(theta * 5 + l) * (radius * 0.15);
           const r = rBase + wave;
           const px = ox + Math.cos(theta) * r;
           const py = oy + Math.sin(theta) * r * 0.92;
           const col = palette[(l + (i % 2)) % palette.length];
-          addParticle(px, py, col, 1.6 + Math.random() * 1.1, delayBase + l * 0.12 + Math.random() * 0.5, l === 1);
+          addParticle(px, py, col, 1.9 + Math.random() * 1.1, delayBase + l * 0.09 + Math.random() * 0.35, l === 1 || l === layers);
         }
       }
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 24; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = Math.random() * (radius * 0.18);
-        addParticle(ox + Math.cos(a) * r, oy + Math.sin(a) * r, '#fde047', 1.6, delayBase + 0.8, true);
+        const r = Math.random() * (radius * 0.22);
+        addParticle(ox + Math.cos(a) * r, oy + Math.sin(a) * r, '#fde047', 1.85, delayBase + 0.65, true);
       }
     }
 
@@ -256,26 +267,27 @@
       const petals = 6;
       for (let p = 0; p < petals; p++) {
         const angle = rot + (p / petals) * Math.PI * 2;
-        const len = baseRadius * (p % 2 === 0 ? 1.05 : 0.92);
-        const width = baseRadius * 0.36;
-        for (let i = 0; i < 65; i++) {
+        const len = baseRadius * (p % 2 === 0 ? 1.08 : 0.94);
+        const width = baseRadius * 0.38;
+        for (let i = 0; i < 95; i++) {
           const t = Math.random();
           const side = (Math.random() - 0.5) * 2;
-          const env = Math.sin(t * Math.PI) ** 0.8;
+          const env = Math.sin(t * Math.PI) ** 0.78;
           const w = side * env * width;
           const lx = t * len;
           const ly = w;
           const rx = ox + lx * Math.cos(angle) - ly * Math.sin(angle);
           const ry = oy + lx * Math.sin(angle) + ly * Math.cos(angle);
-          const col = t < 0.25 ? '#fdf2f8' : (t < 0.72 ? '#f472b6' : '#f9a8d4');
-          addParticle(rx, ry, col, 1.5 + Math.random() * 1.0, delayBase + p * 0.08 + t * 0.6, t < 0.2);
+          const isRim = Math.abs(side) > 0.82;
+          const col = isRim ? '#ffffff' : (t < 0.25 ? '#fdf2f8' : (t < 0.72 ? '#f472b6' : '#f9a8d4'));
+          addParticle(rx, ry, col, isRim ? 1.9 : 1.65 + Math.random() * 0.9, delayBase + p * 0.06 + t * 0.45, isRim || t < 0.2);
         }
       }
-      for (let s = 0; s < 5; s++) {
-        const a = rot + (s / 5) * Math.PI * 2 + 0.3;
-        for (let k = 0; k < 8; k++) {
-          const r = (k / 8) * baseRadius * 0.32;
-          addParticle(ox + Math.cos(a) * r, oy + Math.sin(a) * r, '#fef08a', 1.4, delayBase + 0.7, true);
+      for (let s = 0; s < 6; s++) {
+        const a = rot + (s / 6) * Math.PI * 2 + 0.3;
+        for (let k = 0; k < 10; k++) {
+          const r = (k / 10) * baseRadius * 0.34;
+          addParticle(ox + Math.cos(a) * r, oy + Math.sin(a) * r, '#fef08a', 1.65, delayBase + 0.55, true);
         }
       }
     }
@@ -286,80 +298,81 @@
       messageBox.classList.remove('visible');
       startTime = performance.now();
 
-      // Wrapping Paper
-      for (let i = 0; i < 480; i++) {
+      // Wrapping Paper Cone + Crisp Border
+      for (let i = 0; i < 720; i++) {
         const t = Math.random();
-        const y = 20 + t * 205;
-        const halfW = 135 * (1 - t * 0.72) + Math.sin(t * 9) * 6;
+        const y = 18 + t * 212;
+        const halfW = 142 * (1 - t * 0.74) + Math.sin(t * 9) * 6;
         const x = (Math.random() - 0.5) * 2 * halfW;
-        const edge = Math.abs(x) > halfW * 0.86;
-        const col = edge ? '#f8fafc' : (Math.random() > 0.35 ? '#cbd5e1' : '#e2e8f0');
-        addParticle(x, y, col, edge ? 1.8 : 1.35, Math.random() * 0.8, false);
+        const edge = Math.abs(x) > halfW * 0.88 || t > 0.96;
+        const col = edge ? '#ffffff' : (Math.random() > 0.35 ? '#e2e8f0' : '#cbd5e1');
+        addParticle(x, y, col, edge ? 2.0 : 1.55, Math.random() * 0.65, edge);
       }
 
       // Upper paper flaps
       for (const side of [-1, 1]) {
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 180; i++) {
           const u = Math.random();
           const v = Math.random();
-          const x = side * (75 + u * 95 - v * 28);
-          const y = -65 + v * 110 + (1 - u) * 22;
-          addParticle(x, y, v < 0.15 ? '#f8fafc' : '#94a3b8', 1.4, 0.2 + Math.random() * 0.6);
+          const x = side * (72 + u * 98 - v * 28);
+          const y = -68 + v * 114 + (1 - u) * 22;
+          const border = v < 0.14 || u > 0.9;
+          addParticle(x, y, border ? '#ffffff' : '#cbd5e1', border ? 1.9 : 1.55, 0.15 + Math.random() * 0.5, border);
         }
       }
 
       // Foliage
       const leaves = [
-        [-95, -5, -2.5, 58],
-        [95, -8, -0.6, 58],
-        [-58, -95, -2.0, 52],
-        [62, -92, -1.1, 52],
-        [-115, 35, -2.8, 48],
-        [112, 32, -0.3, 48],
-        [0, -130, -1.57, 45]
+        [-98, -5, -2.5, 62],
+        [98, -8, -0.6, 62],
+        [-60, -98, -2.0, 56],
+        [64, -95, -1.1, 56],
+        [-118, 35, -2.8, 52],
+        [116, 32, -0.3, 52],
+        [0, -134, -1.57, 48]
       ];
       leaves.forEach(([lx, ly, ang, len], idx) => {
-        for (let i = 0; i < 75; i++) {
+        for (let i = 0; i < 105; i++) {
           const t = Math.random();
-          const w = (Math.random() - 0.5) * 2 * Math.sin(t * Math.PI) * 16;
+          const w = (Math.random() - 0.5) * 2 * Math.sin(t * Math.PI) * 17;
           const x = lx + t * len * Math.cos(ang) - w * Math.sin(ang);
           const y = ly + t * len * Math.sin(ang) + w * Math.cos(ang);
-          addParticle(x, y, i % 3 === 0 ? '#10b981' : '#34d399', 1.5, 0.4 + idx * 0.08 + Math.random() * 0.4);
+          addParticle(x, y, i % 3 === 0 ? '#10b981' : '#34d399', 1.75, 0.3 + idx * 0.06 + Math.random() * 0.35, i % 7 === 0);
         }
       });
 
       // Lilies
-      addLily(-62, -62, 58, 0.2, 0.9);
-      addLily(62, -55, 54, 0.7, 1.05);
-      addLily(0, -110, 50, 0.45, 1.15);
+      addLily(-64, -64, 60, 0.2, 0.72);
+      addLily(64, -56, 56, 0.7, 0.84);
+      addLily(0, -112, 52, 0.45, 0.92);
 
       // Roses
       const pinkRose = ['#be123c', '#e11d48', '#fb7185', '#fda4af'];
       const softRose = ['#db2777', '#ec4899', '#f472b6', '#fbcfe8'];
-      addRose(0, -28, 36, pinkRose, 1.25);
-      addRose(-78, 8, 28, softRose, 1.35);
-      addRose(82, 12, 29, pinkRose, 1.4);
-      addRose(-36, 26, 25, softRose, 1.5);
-      addRose(38, 24, 26, softRose, 1.55);
+      addRose(0, -28, 38, pinkRose, 1.0);
+      addRose(-80, 8, 30, softRose, 1.08);
+      addRose(84, 12, 31, pinkRose, 1.12);
+      addRose(-38, 28, 27, softRose, 1.2);
+      addRose(40, 26, 28, softRose, 1.24);
 
       // Ribbon Bow
       const bowY = 128;
       for (const side of [-1, 1]) {
-        for (let i = 0; i < 65; i++) {
-          const a = (i / 65) * Math.PI * 2;
-          const rx = side * (26 + Math.cos(a) * 22);
-          const ry = bowY + Math.sin(a) * 12;
-          addParticle(rx, ry, '#f43f5e', 1.65, 1.6 + Math.random() * 0.4, true);
+        for (let i = 0; i < 95; i++) {
+          const a = (i / 95) * Math.PI * 2;
+          const rx = side * (28 + Math.cos(a) * 24);
+          const ry = bowY + Math.sin(a) * 13;
+          addParticle(rx, ry, '#f43f5e', 1.95, 1.3 + Math.random() * 0.35, true);
         }
-        for (let i = 0; i < 45; i++) {
-          const t = i / 45;
-          const rx = side * (6 + t * 28 + Math.sin(t * 5) * 4);
-          const ry = bowY + 6 + t * 58;
-          addParticle(rx, ry, '#fb7185', 1.5, 1.7 + t * 0.3);
+        for (let i = 0; i < 65; i++) {
+          const t = i / 65;
+          const rx = side * (6 + t * 30 + Math.sin(t * 5) * 4);
+          const ry = bowY + 6 + t * 62;
+          addParticle(rx, ry, '#fb7185', 1.8, 1.38 + t * 0.25, true);
         }
       }
-      for (let i = 0; i < 24; i++) {
-        addParticle((Math.random() - 0.5) * 12, bowY + (Math.random() - 0.5) * 10, '#ffe4e6', 1.8, 1.8, true);
+      for (let i = 0; i < 36; i++) {
+        addParticle((Math.random() - 0.5) * 14, bowY + (Math.random() - 0.5) * 12, '#fff1f2', 2.1, 1.45, true);
       }
     }
 
@@ -367,7 +380,7 @@
 
     // 3. Blue Glowing Butterfly
     function drawButterfly(t) {
-      const progress = Math.min(1, Math.max(0, (t - 2.1) / 1.4));
+      const progress = Math.min(1, Math.max(0, (t - 1.7) / 1.2));
       if (progress <= 0) return;
 
       const bx = CX + (Math.sin(t * 0.9) * 125 + Math.cos(t * 1.9) * 22) * scale;
@@ -380,7 +393,7 @@
       ctx.translate(bx, by);
       ctx.rotate(rot);
       ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 18 * scale;
+      ctx.shadowBlur = 22 * scale;
 
       for (const side of [-1, 1]) {
         ctx.save();
@@ -413,14 +426,14 @@
       ctx.fill();
       ctx.restore();
 
-      if (Math.random() < 0.45) {
+      if (Math.random() < 0.48) {
         sparkles.push({
           x: bx + (Math.random() - 0.5) * 14 * scale,
           y: by + (Math.random() - 0.5) * 14 * scale,
           vx: (Math.random() - 0.5) * 0.4,
           vy: 0.3 + Math.random() * 0.5,
           life: 1,
-          size: 1.4 + Math.random() * 1.4,
+          size: 1.5 + Math.random() * 1.4,
           color: '#7dd3fc'
         });
       }
@@ -456,6 +469,13 @@
       const elapsed = (now - startTime) / 1000;
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
+      // Soft radial aura behind bouquet so particles stay crisp over collage
+      const aura = ctx.createRadialGradient(CX, CY + 20 * scale, 10, CX, CY + 20 * scale, 230 * scale);
+      aura.addColorStop(0, 'rgba(10, 10, 18, 0.52)');
+      aura.addColorStop(1, 'rgba(10, 10, 18, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
       const zoom = 1 + Math.sin(elapsed * 0.45) * 0.015;
       ctx.save();
       ctx.translate(CX, CY);
@@ -468,15 +488,15 @@
         if (localT <= 0) continue;
 
         const e = easeOutCubic(localT);
-        const driftX = Math.sin(elapsed * 1.4 + p.phase) * 0.9 * e;
-        const driftY = Math.cos(elapsed * 1.2 + p.phase) * 0.9 * e;
+        const driftX = Math.sin(elapsed * 1.4 + p.phase) * 0.85 * e;
+        const driftY = Math.cos(elapsed * 1.2 + p.phase) * 0.85 * e;
         const x = p.sx + (p.tx - p.sx) * e + driftX;
         const y = p.sy + (p.ty - p.sy) * e + driftY;
 
-        ctx.globalAlpha = Math.min(1, localT * 1.15);
+        ctx.globalAlpha = Math.min(1, localT * 1.25);
         if (p.glow) {
           ctx.shadowColor = p.color;
-          ctx.shadowBlur = 8;
+          ctx.shadowBlur = 9;
         } else {
           ctx.shadowBlur = 0;
         }
@@ -508,7 +528,7 @@
       }
       ctx.globalAlpha = 1;
 
-      if (!msgShown && elapsed > 3.6) {
+      if (!msgShown && elapsed > 3.1) {
         msgShown = true;
         messageBox.classList.add('visible');
       }
@@ -519,7 +539,6 @@
 
     // 6. Replay & Sound
     document.getElementById('replay-btn').addEventListener('click', () => {
-      photoBg.classList.remove('loaded');
       triggerBgFade();
       initBouquet();
     });
@@ -557,10 +576,6 @@
         clearInterval(chimeTimer);
         this.textContent = '♪ Sound: Off';
       }
-    });
-  </script>
-</body>
-</html>
     });
   </script>
 </body>
