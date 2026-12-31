@@ -23,7 +23,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Scrolling Python Code Background */
+    /* Photo Background */
     #photo-bg {
   position: fixed;
   inset: 0;
@@ -38,16 +38,6 @@
   inset: 0;
   background: rgba(6, 6, 9, 0.52); /* تعتيم عشان البوكيه والكلام يبانوا بوضوح */
 }
-
-    #code-scroll {
-      animation: scrollCode 38s linear infinite;
-    }
-
-    @keyframes scrollCode {
-      0% { transform: translateY(0%); }
-      100% { transform: translateY(-50%); }
-    }
-
     /* Main Canvas */
     #scene {
       position: fixed;
@@ -147,10 +137,7 @@
 <body>
 
   <!-- Background Python Code -->
-  <div id="code-bg" aria-hidden="true">
-    <div id="code-scroll"></div>
-  </div>
-
+  <div id="photo-bg" aria-hidden="true"></div>
   <!-- Particle Bouquet Canvas -->
   <canvas id="scene"></canvas>
 
